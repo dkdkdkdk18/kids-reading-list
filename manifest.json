@@ -1,0 +1,24 @@
+{
+  "name": "우리 애들 독서 리스트",
+  "short_name": "독서 리스트",
+  "description": "4대 논술학원 선정도서와 추천도서 669권을 아이별로 체크하는 독서 리스트 웹앱 (각자 기기에 저장)",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F4EC",
+  "theme_color": "#1D4E3E",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
