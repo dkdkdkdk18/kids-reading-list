@@ -410,6 +410,58 @@ const GRADE_ORDER = {
   '기파랑': ['선랑 (초3-5)','화랑 (초4-6)','원화 (초5-6)','국선 (초5-중1)','풍월주/기파랑 (초6-중1)'],
   '천개의 고원': ['예비초4','예비초5','예비초6']
 };
+// 전체 / 겹침 화면에서 쓰는 학년 묶음 칩 (학원 구분 없이 학년대별로 보기)
+const GRADE_BANDS = [
+  { id: 'b12', label: '초등 저(1~2)' },
+  { id: 'b34', label: '초등 중(3~4)' },
+  { id: 'b56', label: '초등 고(5~6)' },
+  { id: 'mid', label: '중등(중1)' }
+];
+const GRADE_BAND_ETC = { id: 'etc', label: '기타' };
+// 실제 BASE_BOOKS 라벨 → 학년 묶음. 범위가 걸친 과정(예: 선랑 초3-5)은 해당 묶음 모두에 들어간다.
+const LABEL_BANDS = {
+  '초등1': ['b12'], '초등2': ['b12'], '초등3': ['b34'], '초등4': ['b34'],
+  '초등5': ['b56'], '초등5-3%': ['b56'], '초등6': ['b56'], '초등6-3%': ['b56'],
+  '역사화랑 초등4': ['b34'],
+  '선랑 (초3-5)': ['b34','b56'],
+  '화랑 (초4-6)': ['b34','b56'],
+  '원화 (초5-6)': ['b56'],
+  '국선 (초5-중1)': ['b56','mid'],
+  '풍월주/기파랑 (초6-중1)': ['b56','mid'],
+  '예비초4': ['b34'], '예비초5': ['b56'], '예비초6': ['b56'],
+  '7세~초3': ['b12','b34'],
+  '8~10세': ['b12','b34'],
+  '초등': ['b12','b34','b56']
+};
+function bandsOfLabel(label) {
+  const g = String(label == null ? '' : label).trim();
+  if (LABEL_BANDS[g]) return LABEL_BANDS[g];
+  const out = [];
+  const add = id => { if (out.indexOf(id) === -1) out.push(id); };
+  const addNum = n => { if (n >= 1 && n <= 2) add('b12'); else if (n >= 3 && n <= 4) add('b34'); else if (n >= 5 && n <= 6) add('b56'); };
+  const range = g.match(/(?:초등?\s*)?([1-6])\s*(?:학년)?\s*[-~]\s*(?:초등?\s*)?([1-6])\s*(?:학년)?/);
+  if (range) {
+    for (let n = Number(range[1]); n <= Number(range[2]); n++) addNum(n);
+  } else {
+    const re = /초등?\s*([1-6])|([1-6])\s*학년/g;
+    let m;
+    while ((m = re.exec(g))) addNum(Number(m[1] || m[2]));
+  }
+  if (/중등|중학교|중\s*[1-3]/.test(g)) add('mid');
+  if (/저학년/.test(g)) add('b12');
+  if (/중학년/.test(g)) add('b34');
+  if (/고학년/.test(g)) add('b56');
+  if (/초등|전학년|전체/.test(g)) { add('b12'); add('b34'); add('b56'); }
+  if (!out.length) out.push('etc');
+  return out;
+}
+function isBandMode() {
+  return state.acad === 'all' || state.acad === 'overlap';
+}
+function bandChips() {
+  const hasEtc = getAllBooks().some(b => b.picks.some(p => bandsOfLabel(p.g).indexOf('etc') !== -1));
+  return hasEtc ? GRADE_BANDS.concat([GRADE_BAND_ETC]) : GRADE_BANDS;
+}
 
 const MAX_KIDS = 4;
 const DEFAULT_NAMES = ['첫째', '둘째', '셋째', '넷째'];
@@ -515,12 +567,29 @@ function renderAcademyChips() {
 
 function renderGradeChips() {
   const box = document.getElementById('gradeChips');
-  const grades = GRADE_ORDER[state.acad];
-  if (!grades) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  let chips;
+  let allLabel;
+  if (isBandMode()) {
+    chips = bandChips();
+    allLabel = '전체 학년';
+    if (state.grade !== 'all' && !chips.some(c => c.id === state.grade)) {
+      state.grade = 'all';
+      sessionStorage.setItem('f_grade', 'all');
+    }
+  } else {
+    const grades = GRADE_ORDER[state.acad];
+    if (!grades) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    chips = grades.map(g => ({ id: g, label: g }));
+    allLabel = '전체 과정';
+    if (state.grade !== 'all' && grades.indexOf(state.grade) === -1) {
+      state.grade = 'all';
+      sessionStorage.setItem('f_grade', 'all');
+    }
+  }
   box.style.display = 'flex';
-  const allBtn = '<button type="button" class="chip chip-sm' + (state.grade === 'all' ? ' active' : '') + '" data-grade="all">전체 과정</button>';
-  box.innerHTML = allBtn + grades.map(g =>
-    '<button type="button" class="chip chip-sm' + (state.grade === g ? ' active' : '') + '" data-grade="' + esc(g) + '">' + esc(g) + '</button>'
+  const allBtn = '<button type="button" class="chip chip-sm' + (state.grade === 'all' ? ' active' : '') + '" data-grade="all">' + allLabel + '</button>';
+  box.innerHTML = allBtn + chips.map(c =>
+    '<button type="button" class="chip chip-sm' + (state.grade === c.id ? ' active' : '') + '" data-grade="' + esc(c.id) + '">' + esc(c.label) + '</button>'
   ).join('');
   box.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -538,7 +607,9 @@ function filterBooks() {
   const kids = getKids();
   return books.filter(b => {
     if (state.acad === 'overlap' && b.ac < 2) return false;
-    if (state.acad !== 'all' && state.acad !== 'overlap') {
+    if (isBandMode()) {
+      if (state.grade !== 'all' && !b.picks.some(p => bandsOfLabel(p.g).indexOf(state.grade) !== -1)) return false;
+    } else {
       const ok = b.picks.some(p => p.a === state.acad && (state.grade === 'all' || p.g === state.grade));
       if (!ok) return false;
     }
@@ -559,7 +630,8 @@ function filterBooks() {
 function bookCardHTML(b, kids, focusAcad, focusGrade) {
   const reads = kids.map(k => isRead(k.key, b.id));
   const allDone = reads.every(Boolean);
-  const shownPicks = b.picks.filter(p => (focusAcad === 'all' || focusAcad === 'overlap' || p.a === focusAcad) && (focusGrade === 'all' || p.g === focusGrade));
+  const bandFocus = (focusAcad === 'all' || focusAcad === 'overlap') && focusGrade !== 'all';
+  const shownPicks = b.picks.filter(p => (focusAcad === 'all' || focusAcad === 'overlap' || p.a === focusAcad) && (focusGrade === 'all' || (bandFocus ? bandsOfLabel(p.g).indexOf(focusGrade) !== -1 : p.g === focusGrade)));
   const otherAc = b.ac >= 2 ? '<span class="badge-overlap">' + b.ac + '곳 선정</span>' : '';
   const tags = (shownPicks.length ? shownPicks : b.picks).slice(0, 4).map(p => {
     const m = p.m ? ' · ' + p.m : '';
