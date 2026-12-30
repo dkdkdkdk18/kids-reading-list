@@ -41,6 +41,10 @@
   --k1-soft: #E3EEE9;
   --k2: #2D5D8A;
   --k2-soft: #E3EEF8;
+  --k3: #9E6215;
+  --k3-soft: #FBF0DC;
+  --k4: #7D4270;
+  --k4-soft: #F4E6F0;
   --overlap: #B56E14;
   --overlap-bg: #FBF0DC;
   --danger: #B43C3C;
@@ -61,6 +65,10 @@
     --k1-soft: #1E382F;
     --k2: #6DA8DC;
     --k2-soft: #1C2F42;
+    --k3: #E0A653;
+    --k3-soft: #382A16;
+    --k4: #C789B8;
+    --k4-soft: #352031;
     --overlap: #E8AE5A;
     --overlap-bg: #362916;
     --shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
@@ -91,7 +99,10 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   cursor: pointer;
 }
 .btn-ghost:active { transform: scale(0.97); }
-.progress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.progress-grid { display: grid; grid-template-columns: repeat(var(--kid-cols, 2), minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+@media (max-width: 480px) {
+  .progress-grid[data-cols="3"], .progress-grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .prog-card {
   background: rgba(255,255,255,0.12);
   border: 1px solid rgba(255,255,255,0.16);
@@ -99,13 +110,15 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   padding: 11px 12px;
 }
 .prog-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.prog-name { font-size: 13px; font-weight: 600; opacity: 0.92; }
-.prog-num { font-family: Hahmlet, serif; font-size: 18px; font-weight: 700; }
+.prog-name { font-size: 13px; font-weight: 600; opacity: 0.92; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prog-num { font-family: Hahmlet, serif; font-size: 18px; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
 .prog-total { font-size: 11px; opacity: 0.72; }
 .bar { height: 6px; background: rgba(255,255,255,0.2); border-radius: 99px; margin-top: 8px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
 .bar-k1 { background: #8CE0BE; }
 .bar-k2 { background: #8BC4F5; }
+.bar-k3 { background: #F2C472; }
+.bar-k4 { background: #E0A6D2; }
 
 .wrap { max-width: 920px; margin: 0 auto; padding: 14px 14px 0; }
 .filter-block { display: flex; flex-direction: column; gap: 10px; }
@@ -215,7 +228,7 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   border-radius: 6px;
 }
 .book-card.both-done .tag { background: var(--surface); }
-.check-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.check-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 .chk-btn {
   min-height: 44px;
   border-radius: 10px;
@@ -229,11 +242,16 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   align-items: center;
   justify-content: center;
   gap: 5px;
+  min-width: 0;
+  padding: 0 6px;
   transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
 }
 .chk-btn:active { transform: scale(0.96); }
+.chk-label { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chk-btn.on-k1 { background: var(--k1-soft); border-color: var(--k1); color: var(--k1); }
 .chk-btn.on-k2 { background: var(--k2-soft); border-color: var(--k2); color: var(--k2); }
+.chk-btn.on-k3 { background: var(--k3-soft); border-color: var(--k3); color: var(--k3); }
+.chk-btn.on-k4 { background: var(--k4-soft); border-color: var(--k4); color: var(--k4); }
 .del-custom {
   align-self: flex-end; background: none; border: none; color: var(--danger);
   font-size: 12px; font-weight: 600; padding: 4px 6px; cursor: pointer;
@@ -264,6 +282,10 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   background: var(--surface);
   border-radius: 18px 18px 0 0;
   padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 @media (min-width: 600px) { .modal { border-radius: 18px; } }
 .modal h2 { font-family: Hahmlet, serif; font-size: 18px; margin: 0 0 14px; }
@@ -273,6 +295,14 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--bg); color: var(--ink); padding: 0 12px; font-size: 15px; font-family: inherit;
 }
+.count-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.count-btn {
+  min-height: 44px; padding: 0 4px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--bg); color: var(--ink); font-size: 14.5px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+.count-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.count-btn:active { transform: scale(0.96); }
 .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 .btn-pri { background: var(--accent); color: #fff; border: none; border-radius: 12px; min-height: 46px; font-size: 15px; font-weight: 700; cursor: pointer; }
 .btn-sec { background: var(--surface-2); color: var(--ink); border: none; border-radius: 12px; min-height: 46px; font-size: 15px; font-weight: 600; cursor: pointer; }
@@ -287,22 +317,11 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
         <div class="hero-sub">4대 논술학원 · 인스타 추천 도서 · 읽은 책 체크</div>
       </div>
       <div class="hero-actions">
-        <button class="btn-ghost" id="btnNames" type="button">이름</button>
+        <button class="btn-ghost" id="btnNames" type="button">설정</button>
         <button class="btn-ghost" id="btnAdd" type="button">+ 추가</button>
       </div>
     </div>
-    <div class="progress-grid">
-      <div class="prog-card">
-        <div class="prog-row"><span class="prog-name" id="pName1">첫째</span><span class="prog-num" id="pCnt1">0</span></div>
-        <div class="prog-total" id="pTot1">/ 662권</div>
-        <div class="bar"><div class="bar-fill bar-k1" id="pBar1" style="width:0%"></div></div>
-      </div>
-      <div class="prog-card">
-        <div class="prog-row"><span class="prog-name" id="pName2">둘째</span><span class="prog-num" id="pCnt2">0</span></div>
-        <div class="prog-total" id="pTot2">/ 662권</div>
-        <div class="bar"><div class="bar-fill bar-k2" id="pBar2" style="width:0%"></div></div>
-      </div>
-    </div>
+    <div class="progress-grid" id="progressGrid"></div>
   </div>
 </header>
 
@@ -312,13 +331,7 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
     <div class="chip-scroll" id="gradeChips" style="display:none"></div>
     <div class="controls-row">
       <input class="search-box" id="searchInput" type="search" placeholder="책 제목 검색 (예: 어린 왕자, 한국사)">
-      <select class="select-box" id="statusSelect" aria-label="읽음 상태">
-        <option value="all">전체 보기</option>
-        <option value="unread">안 읽은 책</option>
-        <option value="k1">첫째 읽음</option>
-        <option value="k2">둘째 읽음</option>
-        <option value="both">둘 다 완료</option>
-      </select>
+      <select class="select-box" id="statusSelect" aria-label="읽음 상태"></select>
     </div>
   </section>
 
@@ -330,12 +343,25 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   <button class="more-btn" id="btnMore" type="button" style="display:none"></button>
 </main>
 
-<!-- Rename modal -->
+<!-- Kid count & name settings modal -->
 <div class="modal-bg" id="nameModal">
-  <div class="modal">
-    <h2>아이 이름 바꾸기</h2>
-    <div class="field"><label for="inName1">첫 번째 아이</label><input id="inName1" type="text" maxlength="10"></div>
-    <div class="field"><label for="inName2">두 번째 아이</label><input id="inName2" type="text" maxlength="10"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <h2 id="nameModalTitle">아이 수 · 이름 설정</h2>
+    <div class="field">
+      <label id="kidCountLabel">아이 수</label>
+      <div class="count-picker" id="kidCountPicker" role="group" aria-labelledby="kidCountLabel">
+        <button class="count-btn" type="button" data-count="1" aria-pressed="false">1명</button>
+        <button class="count-btn" type="button" data-count="2" aria-pressed="false">2명</button>
+        <button class="count-btn" type="button" data-count="3" aria-pressed="false">3명</button>
+        <button class="count-btn" type="button" data-count="4" aria-pressed="false">4명</button>
+      </div>
+    </div>
+    <div id="nameFields">
+      <div class="field name-field" data-kid-field="1"><label for="inName1">첫째 이름</label><input id="inName1" type="text" maxlength="10" placeholder="첫째"></div>
+      <div class="field name-field" data-kid-field="2"><label for="inName2">둘째 이름</label><input id="inName2" type="text" maxlength="10" placeholder="둘째"></div>
+      <div class="field name-field" data-kid-field="3"><label for="inName3">셋째 이름</label><input id="inName3" type="text" maxlength="10" placeholder="셋째"></div>
+      <div class="field name-field" data-kid-field="4"><label for="inName4">넷째 이름</label><input id="inName4" type="text" maxlength="10" placeholder="넷째"></div>
+    </div>
     <div class="modal-btns">
       <button class="btn-sec" type="button" id="nameCancel">취소</button>
       <button class="btn-pri" type="button" id="nameSave">저장</button>
@@ -385,11 +411,25 @@ const GRADE_ORDER = {
   '천개의 고원': ['예비초4','예비초5','예비초6']
 };
 
+const MAX_KIDS = 4;
+const DEFAULT_NAMES = ['첫째', '둘째', '셋째', '넷째'];
+function getKidCount() {
+  const n = parseInt(localStorage.getItem('kid_count'), 10);
+  return (n >= 1 && n <= MAX_KIDS) ? n : 2;
+}
 function getNames() {
-  return {
-    k1: localStorage.getItem('kid1_name') || '첫째',
-    k2: localStorage.getItem('kid2_name') || '둘째'
-  };
+  const names = {};
+  for (let i = 1; i <= MAX_KIDS; i++) {
+    names['k' + i] = localStorage.getItem('kid' + i + '_name') || DEFAULT_NAMES[i - 1];
+  }
+  return names;
+}
+function getKids() {
+  const count = getKidCount();
+  const names = getNames();
+  const kids = [];
+  for (let i = 1; i <= count; i++) kids.push({ key: 'k' + i, name: names['k' + i] });
+  return kids;
 }
 function getCustom() {
   try { return JSON.parse(localStorage.getItem('custom_books') || '[]'); } catch (e) { return []; }
@@ -420,26 +460,39 @@ function esc(s) {
 }
 
 function updateHeader() {
-  const names = getNames();
+  const kids = getKids();
   const books = getAllBooks();
   const total = books.length;
-  let c1 = 0, c2 = 0;
-  books.forEach(b => {
-    if (isRead('k1', b.id)) c1++;
-    if (isRead('k2', b.id)) c2++;
-  });
-  document.getElementById('pName1').textContent = names.k1;
-  document.getElementById('pName2').textContent = names.k2;
-  document.getElementById('pCnt1').textContent = c1 + '권';
-  document.getElementById('pCnt2').textContent = c2 + '권';
-  document.getElementById('pTot1').textContent = '/ ' + total + '권 (' + (total ? Math.round(c1*100/total) : 0) + '%)';
-  document.getElementById('pTot2').textContent = '/ ' + total + '권 (' + (total ? Math.round(c2*100/total) : 0) + '%)';
-  document.getElementById('pBar1').style.width = (total ? (c1*100/total) : 0) + '%';
-  document.getElementById('pBar2').style.width = (total ? (c2*100/total) : 0) + '%';
+  const grid = document.getElementById('progressGrid');
+  grid.dataset.cols = String(kids.length);
+  grid.style.setProperty('--kid-cols', String(kids.length));
+  grid.innerHTML = kids.map(k => {
+    let cnt = 0;
+    books.forEach(b => { if (isRead(k.key, b.id)) cnt++; });
+    const pct = total ? (cnt * 100 / total) : 0;
+    return '<div class="prog-card">' +
+      '<div class="prog-row"><span class="prog-name">' + esc(k.name) + '</span><span class="prog-num">' + cnt + '권</span></div>' +
+      '<div class="prog-total">/ ' + total + '권 (' + Math.round(pct) + '%)</div>' +
+      '<div class="bar"><div class="bar-fill bar-' + k.key + '" style="width:' + pct + '%"></div></div>' +
+    '</div>';
+  }).join('');
+  updateStatusOptions(kids);
+}
 
+function updateStatusOptions(kids) {
   const sel = document.getElementById('statusSelect');
-  sel.options[2].textContent = names.k1 + ' 읽음';
-  sel.options[3].textContent = names.k2 + ' 읽음';
+  const opts = [
+    { v: 'all', t: '전체 보기' },
+    { v: 'unread', t: '안 읽은 책' }
+  ];
+  kids.forEach(k => opts.push({ v: k.key, t: k.name + ' 읽음' }));
+  if (kids.length >= 2) opts.push({ v: 'both', t: kids.length === 2 ? '둘 다 완료' : '모두 완료' });
+  if (!opts.some(o => o.v === state.status)) {
+    state.status = 'all';
+    sessionStorage.setItem('f_status', 'all');
+  }
+  sel.innerHTML = opts.map(o => '<option value="' + esc(o.v) + '">' + esc(o.t) + '</option>').join('');
+  sel.value = state.status;
 }
 
 function renderAcademyChips() {
@@ -482,18 +535,18 @@ function renderGradeChips() {
 function filterBooks() {
   const q = state.q.trim().toLowerCase();
   const books = getAllBooks();
+  const kids = getKids();
   return books.filter(b => {
     if (state.acad === 'overlap' && b.ac < 2) return false;
     if (state.acad !== 'all' && state.acad !== 'overlap') {
       const ok = b.picks.some(p => p.a === state.acad && (state.grade === 'all' || p.g === state.grade));
       if (!ok) return false;
     }
-    const r1 = isRead('k1', b.id);
-    const r2 = isRead('k2', b.id);
-    if (state.status === 'unread' && (r1 && r2)) return false;
-    if (state.status === 'k1' && !r1) return false;
-    if (state.status === 'k2' && !r2) return false;
-    if (state.status === 'both' && !(r1 && r2)) return false;
+    const reads = kids.map(k => isRead(k.key, b.id));
+    if (state.status === 'unread' && reads.every(Boolean)) return false;
+    if (state.status === 'both' && !reads.every(Boolean)) return false;
+    const kidIdx = kids.findIndex(k => k.key === state.status);
+    if (kidIdx !== -1 && !reads[kidIdx]) return false;
     if (q) {
       const hitTitle = b.t.toLowerCase().includes(q);
       const hitMeta = b.picks.some(p => (p.a + ' ' + p.g).toLowerCase().includes(q));
@@ -503,10 +556,9 @@ function filterBooks() {
   });
 }
 
-function bookCardHTML(b, names, focusAcad, focusGrade) {
-  const r1 = isRead('k1', b.id);
-  const r2 = isRead('k2', b.id);
-  const both = r1 && r2;
+function bookCardHTML(b, kids, focusAcad, focusGrade) {
+  const reads = kids.map(k => isRead(k.key, b.id));
+  const allDone = reads.every(Boolean);
   const shownPicks = b.picks.filter(p => (focusAcad === 'all' || focusAcad === 'overlap' || p.a === focusAcad) && (focusGrade === 'all' || p.g === focusGrade));
   const otherAc = b.ac >= 2 ? '<span class="badge-overlap">' + b.ac + '곳 선정</span>' : '';
   const tags = (shownPicks.length ? shownPicks : b.picks).slice(0, 4).map(p => {
@@ -514,18 +566,18 @@ function bookCardHTML(b, names, focusAcad, focusGrade) {
     return '<span class="tag">' + esc(p.a + ' ' + p.g + m) + '</span>';
   }).join('');
   const delBtn = b.custom ? '<button type="button" class="del-custom" data-del="' + esc(b.id) + '">삭제</button>' : '';
-  return '<article class="book-card' + (both ? ' both-done' : '') + '" data-id="' + esc(b.id) + '">' +
+  const checks = kids.map((k, i) =>
+    '<button type="button" class="chk-btn' + (reads[i] ? ' on-' + k.key : '') + '" data-kid="' + k.key + '" data-bid="' + esc(b.id) + '"><span class="chk-label">' + (reads[i] ? '✓ ' : '') + esc(k.name) + '</span></button>'
+  ).join('');
+  return '<article class="book-card' + (allDone ? ' both-done' : '') + '" data-id="' + esc(b.id) + '">' +
     '<div class="book-top"><div class="book-title">' + esc(b.t) + '</div>' + otherAc + '</div>' +
     '<div class="book-meta">' + tags + '</div>' +
-    '<div class="check-row">' +
-      '<button type="button" class="chk-btn' + (r1 ? ' on-k1' : '') + '" data-kid="k1" data-bid="' + esc(b.id) + '">' + (r1 ? '✓ ' : '') + esc(names.k1) + '</button>' +
-      '<button type="button" class="chk-btn' + (r2 ? ' on-k2' : '') + '" data-kid="k2" data-bid="' + esc(b.id) + '">' + (r2 ? '✓ ' : '') + esc(names.k2) + '</button>' +
-    '</div>' + delBtn +
+    '<div class="check-row" style="grid-template-columns:repeat(' + kids.length + ',minmax(0,1fr))">' + checks + '</div>' + delBtn +
   '</article>';
 }
 
 function renderList() {
-  const names = getNames();
+  const kids = getKids();
   const filtered = filterBooks();
   const listEl = document.getElementById('bookList');
   const sumEl = document.getElementById('listSummary');
@@ -560,10 +612,10 @@ function renderList() {
     for (const [m, arr] of groups.entries()) {
       const label = /^\d+$/.test(m) ? m + '차시/월' : (m.startsWith('단편') ? m + ' 목록' : m);
       html += '<div class="group-head">' + esc(label) + '<span class="cnt">' + arr.length + '권</span></div>';
-      html += arr.map(b => bookCardHTML(b, names, state.acad, state.grade)).join('');
+      html += arr.map(b => bookCardHTML(b, kids, state.acad, state.grade)).join('');
     }
   } else {
-    html = slice.map(b => bookCardHTML(b, names, state.acad, state.grade)).join('');
+    html = slice.map(b => bookCardHTML(b, kids, state.acad, state.grade)).join('');
   }
   listEl.innerHTML = html;
 
@@ -576,18 +628,19 @@ function renderList() {
 
   listEl.querySelectorAll('.chk-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      toggleRead(btn.dataset.kid, btn.dataset.bid);
+      const id = btn.dataset.bid;
+      toggleRead(btn.dataset.kid, id);
       updateHeader();
       const card = btn.closest('.book-card');
-      const r1 = isRead('k1', btn.dataset.bid);
-      const r2 = isRead('k2', btn.dataset.bid);
-      const k1b = card.querySelector('[data-kid="k1"]');
-      const k2b = card.querySelector('[data-kid="k2"]');
-      k1b.className = 'chk-btn' + (r1 ? ' on-k1' : '');
-      k1b.textContent = (r1 ? '✓ ' : '') + names.k1;
-      k2b.className = 'chk-btn' + (r2 ? ' on-k2' : '');
-      k2b.textContent = (r2 ? '✓ ' : '') + names.k2;
-      card.classList.toggle('both-done', r1 && r2);
+      const reads = kids.map(k => isRead(k.key, id));
+      kids.forEach((k, i) => {
+        const b2 = card.querySelector('[data-kid="' + k.key + '"]');
+        if (!b2) return;
+        b2.className = 'chk-btn' + (reads[i] ? ' on-' + k.key : '');
+        const label = b2.querySelector('.chk-label') || b2;
+        label.textContent = (reads[i] ? '✓ ' : '') + k.name;
+      });
+      card.classList.toggle('both-done', reads.every(Boolean));
       if (state.status !== 'all') renderList();
     });
   });
@@ -597,8 +650,7 @@ function renderList() {
       const id = btn.dataset.del;
       const next = getCustom().filter(c => c.id !== id);
       localStorage.setItem('custom_books', JSON.stringify(next));
-      localStorage.removeItem('rd_k1_' + id);
-      localStorage.removeItem('rd_k2_' + id);
+      for (let i = 1; i <= MAX_KIDS; i++) localStorage.removeItem('rd_k' + i + '_' + id);
       render();
     });
   });
@@ -612,7 +664,6 @@ function render() {
 }
 
 document.getElementById('searchInput').value = state.q;
-document.getElementById('statusSelect').value = state.status;
 document.getElementById('searchInput').addEventListener('input', e => {
   state.q = e.target.value;
   state.limit = 80;
@@ -630,21 +681,45 @@ document.getElementById('btnMore').addEventListener('click', () => {
   renderList();
 });
 
-// Name modal
+// Kid count & name settings modal
 const nameModal = document.getElementById('nameModal');
+let draftKidCount = 2;
+function setDraftKidCount(n) {
+  draftKidCount = Math.min(MAX_KIDS, Math.max(1, n));
+  document.querySelectorAll('#kidCountPicker .count-btn').forEach(b => {
+    const on = Number(b.dataset.count) === draftKidCount;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('#nameFields .name-field').forEach(f => {
+    f.style.display = Number(f.dataset.kidField) <= draftKidCount ? '' : 'none';
+  });
+}
 document.getElementById('btnNames').addEventListener('click', () => {
-  const n = getNames();
-  document.getElementById('inName1').value = n.k1;
-  document.getElementById('inName2').value = n.k2;
+  const names = getNames();
+  for (let i = 1; i <= MAX_KIDS; i++) document.getElementById('inName' + i).value = names['k' + i];
+  setDraftKidCount(getKidCount());
   nameModal.classList.add('open');
+});
+document.querySelectorAll('#kidCountPicker .count-btn').forEach(b => {
+  b.addEventListener('click', () => setDraftKidCount(Number(b.dataset.count)));
 });
 document.getElementById('nameCancel').addEventListener('click', () => nameModal.classList.remove('open'));
 nameModal.addEventListener('click', e => { if (e.target === nameModal) nameModal.classList.remove('open'); });
 document.getElementById('nameSave').addEventListener('click', () => {
-  const n1 = document.getElementById('inName1').value.trim() || '첫째';
-  const n2 = document.getElementById('inName2').value.trim() || '둘째';
-  localStorage.setItem('kid1_name', n1);
-  localStorage.setItem('kid2_name', n2);
+  const count = draftKidCount;
+  localStorage.setItem('kid_count', String(count));
+  for (let i = 1; i <= count; i++) {
+    const v = document.getElementById('inName' + i).value.trim() || DEFAULT_NAMES[i - 1];
+    localStorage.setItem('kid' + i + '_name', v);
+  }
+  const valid = ['all', 'unread'];
+  for (let i = 1; i <= count; i++) valid.push('k' + i);
+  if (count >= 2) valid.push('both');
+  if (valid.indexOf(state.status) === -1) {
+    state.status = 'all';
+    sessionStorage.setItem('f_status', 'all');
+  }
   nameModal.classList.remove('open');
   render();
 });
