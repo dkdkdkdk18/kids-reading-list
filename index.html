@@ -558,6 +558,15 @@ function filterBooks() {
   });
 }
 
+function gradeText(g) {
+  let t = String(g == null ? '' : g);
+  t = t.replace(/풍월주\s*\/\s*기파랑/g, '').replace(/역사화랑/g, '').replace(/논술화랑/g, '')
+       .replace(/화랑/g, '').replace(/선랑/g, '').replace(/원화/g, '').replace(/국선/g, '').replace(/기파랑/g, '');
+  t = t.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^(초\d|예비초\d|중\d)/, '$1');
+  return t || String(g == null ? '' : g).trim();
+}
+
 function bookCardHTML(b, kids, focusGrade) {
   const reads = kids.map(k => isRead(k.key, b.id));
   const allDone = reads.every(Boolean);
@@ -565,7 +574,7 @@ function bookCardHTML(b, kids, focusGrade) {
   const seen = new Set();
   const tagParts = [];
   (shownPicks.length ? shownPicks : b.picks).forEach(p => {
-    const label = p.g + (p.m ? ' · ' + p.m : '');
+    const label = gradeText(p.g) + (p.m ? ' · ' + p.m : '');
     if (!seen.has(label)) { seen.add(label); tagParts.push('<span class="tag">' + esc(label) + '</span>'); }
   });
   const tags = tagParts.slice(0, 4).join('');
