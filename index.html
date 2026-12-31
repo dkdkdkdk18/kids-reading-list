@@ -104,11 +104,29 @@ body { min-height: 100vh; padding-bottom: calc(36px + env(safe-area-inset-bottom
   .progress-grid[data-cols="3"], .progress-grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .prog-card {
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font-family: inherit;
   background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.16);
+  border: 1.5px solid rgba(255,255,255,0.16);
   border-radius: 12px;
   padding: 11px 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
+.prog-card:active { transform: scale(0.98); }
+.prog-card.active {
+  background: rgba(255,255,255,0.24);
+  border-color: rgba(255,255,255,0.88);
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.22);
+}
+.prog-hint {
+  font-size: 11px;
+  opacity: 0.72;
+  margin-top: 6px;
+}
+.prog-card.active .prog-hint { opacity: 0.96; font-weight: 600; }
 .prog-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
 .prog-name { font-size: 13px; font-weight: 600; opacity: 0.92; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .prog-num { font-family: Hahmlet, serif; font-size: 18px; font-weight: 700; flex-shrink: 0; white-space: nowrap; }
@@ -491,12 +509,28 @@ function updateHeader() {
     let cnt = 0;
     books.forEach(b => { if (isRead(k.key, b.id)) cnt++; });
     const pct = total ? (cnt * 100 / total) : 0;
-    return '<div class="prog-card">' +
+    const isSel = state.status === k.key;
+    return '<button type="button" class="prog-card' + (isSel ? ' active' : '') + '" data-filter-kid="' + k.key + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
       '<div class="prog-row"><span class="prog-name">' + esc(k.name) + '</span><span class="prog-num">' + cnt + '권</span></div>' +
       '<div class="prog-total">/ ' + total + '권 (' + Math.round(pct) + '%)</div>' +
       '<div class="bar"><div class="bar-fill bar-' + k.key + '" style="width:' + pct + '%"></div></div>' +
-    '</div>';
+      '<div class="prog-hint">' + (isSel ? '보는 중 · 다시 누르면 전체' : '눌러서 읽은 책 보기') + '</div>' +
+    '</button>';
   }).join('');
+  grid.querySelectorAll('[data-filter-kid]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.filterKid;
+      const next = (state.status === key) ? 'all' : key;
+      state.status = next;
+      state.limit = 120;
+      sessionStorage.setItem('f_status', next);
+      render();
+      if (next !== 'all') {
+        const list = document.getElementById('listSummary');
+        if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
   updateStatusOptions(kids);
 }
 
